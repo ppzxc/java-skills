@@ -1,10 +1,11 @@
 ---
+name: java:tester
 description: >
   Use when applying TDD or writing test code. Trigger for *Test.java or *IT.java
   file creation/modification, explicit TDD workflow requests, test strategy decisions,
   or coverage analysis. NOT for writing production code (java:coder handles that).
 user-invocable: true
-version: 0.0.6
+version: 0.0.7
 ---
 
 # java:tester

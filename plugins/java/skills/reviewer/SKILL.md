@@ -1,11 +1,12 @@
 ---
+name: java:reviewer
 description: >
   Use when reviewing Java code, auditing code quality, or checking architecture
   compliance. Trigger on explicit review requests, PR review commands (/review,
   "review this code"), or multi-file quality audits. NOT for generating new code
   or writing tests.
 user-invocable: true
-version: 0.0.6
+version: 0.0.7
 ---
 
 # java:reviewer
