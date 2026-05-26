@@ -6,7 +6,7 @@ description: >
   (@WebMvcTest, @DataJpaTest, @SpringBootTest), ProblemDetail error handling,
   API versioning, or any Spring Framework 7 / Jakarta EE 11 patterns.
 user-invocable: true
-version: 0.0.8
+version: 0.0.9
 ---
 
 # java:spring

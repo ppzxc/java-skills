@@ -5,7 +5,7 @@ description: >
   file creation/modification, explicit TDD workflow requests, test strategy decisions,
   or coverage analysis. NOT for writing production code (java:coder handles that).
 user-invocable: true
-version: 0.0.8
+version: 0.0.9
 ---
 
 # java:tester

@@ -6,7 +6,7 @@ description: >
   NOT for test file writing (java:tester), code review (java:reviewer), or
   Spring Boot patterns (java:spring).
 user-invocable: true
-version: 0.0.8
+version: 0.0.9
 ---
 
 # java:coder
