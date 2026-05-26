@@ -1,5 +1,5 @@
 ---
-name: java:tester
+name: tester
 description: >
   Use when applying TDD or writing test code. Trigger for *Test.java or *IT.java
   file creation/modification, explicit TDD workflow requests, test strategy decisions,

@@ -1,5 +1,5 @@
 ---
-name: java:coder
+name: coder
 description: >
   Use when writing, designing, or refactoring Java code. Trigger for .java file
   creation or modification, domain modeling, concurrency code, or API design.

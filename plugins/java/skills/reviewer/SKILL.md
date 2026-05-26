@@ -1,5 +1,5 @@
 ---
-name: java:reviewer
+name: reviewer
 description: >
   Use when reviewing Java code, auditing code quality, or checking architecture
   compliance. Trigger on explicit review requests, PR review commands (/review,

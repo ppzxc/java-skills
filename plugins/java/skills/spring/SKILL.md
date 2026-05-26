@@ -1,5 +1,5 @@
 ---
-name: java:spring
+name: spring
 description: >
   Use when writing, testing, or reviewing Spring Boot 4 code — controllers,
   services, repositories, security configuration, Spring test annotations
