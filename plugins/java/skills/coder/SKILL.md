@@ -82,7 +82,9 @@ version: 0.0.8
 ├─ I/O 바운드 (HTTP 호출, DB 쿼리, 파일 I/O)
 │   → Virtual Thread: Executors.newVirtualThreadPerTaskExecutor()
 │   → synchronized 조건부 허용 (JDK 24+ JEP 491):
-│       JNI/native 호출 포함 → ReentrantLock 필수 (Pinning 여전히 발생)
+│       JNI/native blocking 호출 포함 → Platform Thread Pool로 격리 필수
+│           (ReentrantLock으로 해결 불가 — JNI 실행 중 carrier pinning은 락과 무관)
+│           Executors.newFixedThreadPool(N)에 offload
 │       Lock 보유 시간 길거나 contention 높음 → ReentrantLock 권장
 │       짧은 critical section + 순수 Java → synchronized 허용
 │   → 애플리케이션 코드에서 ThreadLocal 금지 → ScopedValue (JDK 25 정식, JEP 506)
@@ -93,7 +95,7 @@ version: 0.0.8
 │   → Executors.newFixedThreadPool(availableProcessors())
 │
 └─ 여러 작업을 함께 관리
-    → StructuredTaskScope 사용 (JDK 25 정식, JEP 505)
+    → StructuredTaskScope 사용 (JDK 25 5차 Preview, JEP 505 — 정식 미확정)
     → StructuredTaskScope.open(Joiner.allSuccessfulOrThrow()) — 모두 성공해야 할 때
     → StructuredTaskScope.open(Joiner.anySuccessfulResultOrThrow()) — 하나만 성공하면 될 때
 ```
@@ -163,7 +165,7 @@ version: 0.0.8
 DO:
 - DTO → `record`
 - 도메인 에러 → `Sealed Class (Result Pattern)` 반환
-- 동시성 제어 → `synchronized` 조건부 허용, JNI/native 포함 시 `ReentrantLock` 필수
+- 동시성 제어 → `synchronized` 조건부 허용, JNI/native 포함 시 Platform Thread Pool 격리 필수
 - 애플리케이션 코드의 스레드 로컬 → `ScopedValue` (JDK 25 정식, JEP 506; ThreadLocal 금지, 프레임워크 내부 제외)
 - null 반환 금지 → `Optional` 또는 빈 컬렉션
 - 의존성은 안쪽 방향 (Controller → Service → Domain)

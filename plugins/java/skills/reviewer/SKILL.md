@@ -52,7 +52,9 @@ version: 0.0.8
 ```
 확인 항목:
 ├─ synchronized 블록/메서드 사용?
-│   → JNI/native 호출 포함: Critical — ReentrantLock 교체 (JDK 25에서도 Pinning 발생)
+│   → JNI/native 호출 포함: Critical — Platform Thread Pool 격리 필수
+│       (ReentrantLock으로 해결 불가 — JNI 실행 중 carrier pinning은 락과 무관)
+│       Executors.newFixedThreadPool(N)에 offload
 │   → Lock 보유 시간 길거나 contention 높음: Major — ReentrantLock 권장
 │   → 짧은 critical section + 순수 Java: OK (JDK 24+ JEP 491로 carrier Pinning 해소)
 │
@@ -113,6 +115,7 @@ Controller → Service → Domain ← Repository Interface
 5. 원시 타입 집착 방지 (Value Objects)?
 6. 의존성 방향이 안쪽?
 7. 외부(third-party) 호출에 Timeout 있음? Circuit Breaker는 외부 SaaS/API에만?
+8. 가상 스레드에서 JNI/native 호출 시 Platform Thread Pool로 격리했는가?
 
 ## Delegation
 

@@ -161,7 +161,7 @@ NOTE: 테스트 전략(단위/통합 비율, TDD 사이클, Mock 범위 결정)�
     → 컬렉션 페이징 시에도 안전 (DB 단 페이징 동작)
 ```
 
-### Spring Framework 7 / Spring Boot 4 신규 패턴
+### Spring Framework 7 / Spring Boot 4 주요 패턴 및 주의사항
 
 ```
 SF 7 / SB 4 기준 추가 패턴:
