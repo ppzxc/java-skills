@@ -1,11 +1,12 @@
 ---
+name: java:spring
 description: >
   Use when writing, testing, or reviewing Spring Boot 4 code — controllers,
   services, repositories, security configuration, Spring test annotations
   (@WebMvcTest, @DataJpaTest, @SpringBootTest), ProblemDetail error handling,
   API versioning, or any Spring Framework 7 / Jakarta EE 11 patterns.
 user-invocable: true
-version: 0.0.6
+version: 0.0.7
 ---
 
 # java:spring

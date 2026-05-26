@@ -1,11 +1,12 @@
 ---
+name: java:coder
 description: >
   Use when writing, designing, or refactoring Java code. Trigger for .java file
   creation or modification, domain modeling, concurrency code, or API design.
   NOT for test file writing (java:tester), code review (java:reviewer), or
   Spring Boot patterns (java:spring).
 user-invocable: true
-version: 0.0.6
+version: 0.0.7
 ---
 
 # java:coder
