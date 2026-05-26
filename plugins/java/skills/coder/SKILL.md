@@ -6,7 +6,7 @@ description: >
   NOT for test file writing (java:tester), code review (java:reviewer), or
   Spring Boot patterns (java:spring).
 user-invocable: true
-version: 0.0.7
+version: 0.0.8
 ---
 
 # java:coder
@@ -45,6 +45,7 @@ version: 0.0.7
 │   → class 사용 (record 불가 — 상태 변경 필요)
 │   → ID 기반 equals/hashCode
 │   → 도메인 로직을 메서드로
+│   → JPA Entity인 경우: protected 기본 생성자 필수 (Hibernate 프록시 요건)
 │
 ├─ 도메인 Value Object (값 자체가 동일성)
 │   → record 사용 (Money, Address, Coordinate 등)
@@ -80,9 +81,13 @@ version: 0.0.7
 │
 ├─ I/O 바운드 (HTTP 호출, DB 쿼리, 파일 I/O)
 │   → Virtual Thread: Executors.newVirtualThreadPerTaskExecutor()
-│   → synchronized 허용 (JDK 24+ Pinning 해결됨)
-│   → Timeout 등 고급 제어 필요시에만 ReentrantLock
-│   → 애플리케이션 코드에서 ThreadLocal 금지 → ScopedValue (JDK 24+ 확정)
+│   → synchronized 조건부 허용 (JDK 24+ JEP 491):
+│       JNI/native blocking 호출 포함 → Platform Thread Pool로 격리 필수
+│           (ReentrantLock으로 해결 불가 — JNI 실행 중 carrier pinning은 락과 무관)
+│           Executors.newFixedThreadPool(N)에 offload
+│       Lock 보유 시간 길거나 contention 높음 → ReentrantLock 권장
+│       짧은 critical section + 순수 Java → synchronized 허용
+│   → 애플리케이션 코드에서 ThreadLocal 금지 → ScopedValue (JDK 25 정식, JEP 506)
 │   → Spring Security/MDC 등 프레임워크 내부 ThreadLocal은 건드리지 말 것
 │
 ├─ CPU 바운드 (계산, 이미지 처리)
@@ -90,9 +95,9 @@ version: 0.0.7
 │   → Executors.newFixedThreadPool(availableProcessors())
 │
 └─ 여러 작업을 함께 관리
-    → StructuredTaskScope 사용
-    → ShutdownOnFailure: 모두 성공해야 할 때
-    → ShutdownOnSuccess: 하나만 성공하면 될 때
+    → StructuredTaskScope 사용 (JDK 25 5차 Preview, JEP 505 — 정식 미확정)
+    → StructuredTaskScope.open(Joiner.allSuccessfulOrThrow()) — 모두 성공해야 할 때
+    → StructuredTaskScope.open(Joiner.anySuccessfulResultOrThrow()) — 하나만 성공하면 될 때
 ```
 
 ### 에러/null 처리는?
@@ -100,10 +105,20 @@ version: 0.0.7
 ```
 작업이 실패하거나 반환값이 없을 수 있다면?
 │
-├─ 예상 가능한 비즈니스 실패 (잔액 부족 등)
+├─ 예상 가능한 비즈니스 실패 (잔액 부족, 유효성 위반 등)
 │   → Sealed Class 기반 Result Pattern 반환 (Exception 금지)
-├─ 인프라/시스템 에러 (DB 접속 실패 등)
-│   → throw Exception (Unchecked)
+│   → 정의:
+│       sealed interface OrderResult permits OrderResult.Success, OrderResult.Failure {}
+│       record Success(Order order) implements OrderResult {}
+│       record Failure(String reason, FailureCode code) implements OrderResult {}
+│   → 호출자는 switch 패턴 매칭으로 처리:
+│       return switch (result) {
+│           case Success(var order) -> ResponseEntity.ok(order);
+│           case Failure(var reason, var code) ->
+│               ResponseEntity.unprocessableEntity().body(reason);
+│       };
+├─ 인프라/시스템 에러 (DB 접속 실패, 외부 API 오류 등)
+│   → throw Exception (Unchecked) — @RestControllerAdvice에서 처리
 ├─ 단순 단일 값 부재
 │   → Optional<T> 반환
 └─ 컬렉션 부재
@@ -150,8 +165,8 @@ version: 0.0.7
 DO:
 - DTO → `record`
 - 도메인 에러 → `Sealed Class (Result Pattern)` 반환
-- 동시성 제어 → `synchronized` 기본 사용 (단, Timeout 필요시 `ReentrantLock`)
-- 애플리케이션 코드의 스레드 로컬 → `ScopedValue` (ThreadLocal 금지, 프레임워크 내부 제외)
+- 동시성 제어 → `synchronized` 조건부 허용, JNI/native 포함 시 Platform Thread Pool 격리 필수
+- 애플리케이션 코드의 스레드 로컬 → `ScopedValue` (JDK 25 정식, JEP 506; ThreadLocal 금지, 프레임워크 내부 제외)
 - null 반환 금지 → `Optional` 또는 빈 컬렉션
 - 의존성은 안쪽 방향 (Controller → Service → Domain)
 - 외부 호출 → Timeout + Circuit Breaker + Fallback 필수

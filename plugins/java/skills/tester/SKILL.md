@@ -5,7 +5,7 @@ description: >
   file creation/modification, explicit TDD workflow requests, test strategy decisions,
   or coverage analysis. NOT for writing production code (java:coder handles that).
 user-invocable: true
-version: 0.0.7
+version: 0.0.8
 ---
 
 # java:tester
@@ -65,16 +65,24 @@ Red-Green-Refactor 사이클:
 ```
 의존성이 무엇인가?
 │
-├─ 외부 서비스 (이메일, SMS, 외부 API)
-│   → Mock 사용 (경계에서만)
-│   → @Mock (단위), @MockitoBean (스프링 슬라이스, Spring Boot 4+)
+├─ 외부 서비스 (이메일, SMS, 외부 API, 결제 게이트웨이)
+│   → Mock 허용 (경계에서만)
+│   → @Mock (단위 테스트), @MockitoBean (스프링 슬라이스, Spring Boot 4+)
+│
+├─ Application Service (비즈니스 로직 조율자, @WebMvcTest의 Service)
+│   → Mock 허용 — @MockitoBean으로 교체
+│   → Controller 레이어 격리 테스트 목적
 │
 ├─ DB / 영속성
-│   → Real DB 선호 (H2 또는 Testcontainers)
+│   → Real DB 선호 (H2: 범용 쿼리, Testcontainers: 벤더 종속 쿼리)
 │   → Mock Repository는 리팩토링 내성 약함
 │
-└─ 같은 모듈 내 도메인 객체
-    → Mock 금지 — 실제 객체 사용
+└─ 도메인 핵심 객체 — Mock 금지 (실제 객체 사용)
+    Mock 금지 대상:
+    - Value Object (Money, Email, Address 등)
+    - Entity (Order, User 등 도메인 상태 보유 객체)
+    - Domain Service (순수 도메인 로직, 인프라 의존 없음)
+    이유: 도메인 로직을 Mock하면 테스트가 구현에 묶여 리팩토링 내성 상실
 ```
 
 ### 테스트가 자꾸 깨진다면?

@@ -6,7 +6,7 @@ description: >
   "review this code"), or multi-file quality audits. NOT for generating new code
   or writing tests.
 user-invocable: true
-version: 0.0.7
+version: 0.0.8
 ---
 
 # java:reviewer
@@ -52,17 +52,22 @@ version: 0.0.7
 ```
 확인 항목:
 ├─ synchronized 블록/메서드 사용?
-│   → OK (JDK 24+ Pinning 해결됨). 단, Timeout 필요 시 ReentrantLock 제안.
+│   → JNI/native 호출 포함: Critical — Platform Thread Pool 격리 필수
+│       (ReentrantLock으로 해결 불가 — JNI 실행 중 carrier pinning은 락과 무관)
+│       Executors.newFixedThreadPool(N)에 offload
+│   → Lock 보유 시간 길거나 contention 높음: Major — ReentrantLock 권장
+│   → 짧은 critical section + 순수 Java: OK (JDK 24+ JEP 491로 carrier Pinning 해소)
 │
 ├─ ThreadLocal 사용?
-│   → 애플리케이션 도메인 코드: Critical — ScopedValue 마이그레이션 권장
+│   → 애플리케이션 도메인 코드: Critical — ScopedValue 마이그레이션 권장 (JDK 25 정식, JEP 506)
 │   → 프레임워크 내부(Spring Security/MDC 등): OK — 건드리지 말 것
 │
 ├─ 공유 가변 필드 (non-final)?
 │   → Critical: AtomicXxx, ConcurrentHashMap, 불변화
+│   → 여러 필드 동시 업데이트 필요: AtomicXxx 불가 → Lock 또는 불변 객체 교체
 │
-└─ Virtual Thread 환경에서 무거운 Native/JNI 호출 in synchronized?
-    → Critical: Pinning 위험 여전함. ReentrantLock 교체.
+└─ 여러 필드의 compound action (check-then-act)?
+    → Critical: Lock 또는 CAS(AtomicReference) 패턴 적용
 ```
 
 ### 아키텍처를 확인한다면?
@@ -110,6 +115,7 @@ Controller → Service → Domain ← Repository Interface
 5. 원시 타입 집착 방지 (Value Objects)?
 6. 의존성 방향이 안쪽?
 7. 외부(third-party) 호출에 Timeout 있음? Circuit Breaker는 외부 SaaS/API에만?
+8. 가상 스레드에서 JNI/native 호출 시 Platform Thread Pool로 격리했는가?
 
 ## Delegation
 
