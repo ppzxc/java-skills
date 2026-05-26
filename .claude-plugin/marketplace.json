@@ -8,14 +8,14 @@
   },
   "metadata": {
     "description": "Java plugins marketplace — production-grade Java patterns and best practices",
-    "version": "1.0.4"
+    "version": "1.0.5"
   },
   "plugins": [
     {
       "name": "java",
       "source": "./plugins/java",
       "description": "Java skills — production-grade coding (java:coder), code review (java:reviewer), TDD (java:tester), Spring Boot 4 (java:spring)",
-      "version": "0.0.9"
+      "version": "0.0.10"
     }
   ]
 }

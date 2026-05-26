@@ -4,9 +4,9 @@ description: >
   Use when writing, testing, or reviewing Spring Boot 4 code — controllers,
   services, repositories, security configuration, Spring test annotations
   (@WebMvcTest, @DataJpaTest, @SpringBootTest), ProblemDetail error handling,
-  API versioning, or any Spring Framework 7 / Jakarta EE 11 patterns.
+  API versioning, or any Spring Framework 7 / Jakarta EE 11 patterns. — /java:spring, "spring coding", "스프링 코딩", "스프링 부트 개발", "스프링 테스트"
 user-invocable: true
-version: 0.0.9
+version: 0.0.10
 ---
 
 # java:spring

@@ -4,3 +4,4 @@
 .antigravitycli/
 .claude/
 !.claude/settings.json
+.claude-octopus/

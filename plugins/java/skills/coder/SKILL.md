@@ -4,9 +4,9 @@ description: >
   Use when writing, designing, or refactoring Java code. Trigger for .java file
   creation or modification, domain modeling, concurrency code, or API design.
   NOT for test file writing (java:tester), code review (java:reviewer), or
-  Spring Boot patterns (java:spring).
+  Spring Boot patterns (java:spring). — /java:coder, "java coding", "자바 코딩", "자바 파일 생성", "자바 클래스 설계"
 user-invocable: true
-version: 0.0.9
+version: 0.0.10
 ---
 
 # java:coder

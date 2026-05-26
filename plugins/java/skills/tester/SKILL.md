@@ -3,9 +3,9 @@ name: tester
 description: >
   Use when applying TDD or writing test code. Trigger for *Test.java or *IT.java
   file creation/modification, explicit TDD workflow requests, test strategy decisions,
-  or coverage analysis. NOT for writing production code (java:coder handles that).
+  or coverage analysis. NOT for writing production code (java:coder handles that). — /java:tester, "tdd coding", "자바 테스트 작성", "TDD로 개발해줘", "자바 커버리지 분석"
 user-invocable: true
-version: 0.0.9
+version: 0.0.10
 ---
 
 # java:tester
